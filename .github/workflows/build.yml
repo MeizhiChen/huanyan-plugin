@@ -1,0 +1,70 @@
+name: 打包焕眼小插件 (macOS + Windows)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-macos:
+    name: 打包 macOS (.app)
+    runs-on: macos-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.12（带 Tk）
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖与打包 macOS 应用
+        shell: bash
+        run: |
+          if [ -d "huanyan-plugin" ]; then
+            cd huanyan-plugin
+          fi
+          chmod +x build_macos.sh
+          ./build_macos.sh
+          cd dist
+          ditto -c -k --sequesterRsrc --keepParent "焕眼小插件.app" "焕眼小插件-macOS.zip"
+
+      - name: 上传 macOS 安装包
+        uses: actions/upload-artifact@v4
+        with:
+          name: 焕眼小插件-macOS
+          path: |
+            dist/焕眼小插件-macOS.zip
+            huanyan-plugin/dist/焕眼小插件-macOS.zip
+          if-no-files-found: error
+
+  build-windows:
+    name: 打包 Windows (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: 拉取代码
+        uses: actions/checkout@v4
+
+      - name: 安装 Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安装依赖与打包 Windows EXE
+        shell: pwsh
+        run: |
+          if (Test-Path "huanyan-plugin") {
+            Set-Location "huanyan-plugin"
+          }
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller
+          python -m PyInstaller --clean --noconfirm huanyan_plugin.spec
+
+      - name: 上传 Windows 安装包
+        uses: actions/upload-artifact@v4
+        with:
+          name: 焕眼小插件-Windows
+          path: |
+            dist/焕眼小插件.exe
+            huanyan-plugin/dist/焕眼小插件.exe
+          if-no-files-found: error
