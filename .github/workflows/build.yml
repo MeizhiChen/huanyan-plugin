@@ -11,10 +11,10 @@ jobs:
     runs-on: macos-latest
     steps:
       - name: 拉取代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 安装 Python 3.12（带 Tk）
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -30,7 +30,7 @@ jobs:
           ditto -c -k --sequesterRsrc --keepParent "焕眼小插件.app" "焕眼小插件-macOS.zip"
 
       - name: 上传 macOS 安装包
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: 焕眼小插件-macOS
           path: |
@@ -43,10 +43,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: 拉取代码
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: 安装 Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -61,7 +61,7 @@ jobs:
           python -m PyInstaller --clean --noconfirm huanyan_plugin.spec
 
       - name: 上传 Windows 安装包
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: 焕眼小插件-Windows
           path: |
